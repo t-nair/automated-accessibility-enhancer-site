@@ -5,15 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Privacy Policy · Automated Accessibility Enhancer</title>
 <meta name="description" content="What the Automated Accessibility Enhancer collects, who processes it, how long files are kept, and how to delete them.">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light">
 <link rel="stylesheet" href="styles.css">
-<script>
-  document.documentElement.classList.add("js");
-  try {
-    var t = localStorage.getItem("theme");
-    if (t === "light" || t === "dark") { document.documentElement.dataset.theme = t; }
-  } catch (e) {}
-</script>
+<script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
 
@@ -26,14 +20,11 @@
       <ul>
         <li><a href="index.html#updates">Updates</a></li>
         <li><a href="index.html#how">How It Works</a></li>
-        <li><a href="progress.html">Progress</a></li>
+        <li><a href="progress.html">About</a></li>
         <li><a href="index.html#contact">Contact</a></li>
+        <li><a class="nav-try" href="/app">Try the tool</a></li>
       </ul>
     </nav>
-    <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false" hidden>
-      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
-      Dark mode
-    </button>
   </div>
 </header>
 

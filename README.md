@@ -10,17 +10,30 @@ No build step and no dependencies:
 
 ```
 index.html     the main page
-progress.html  milestones, recent work, open decisions and early results
-styles.css     light and dark themes
-script.js      dark mode toggle and the "View more updates" button
+progress.html  the About page: how it is built, future plans, limitations
+styles.css     all of the styling
+script.js      the updates button, the tool slides, and the step-through example
+serve.py       a local preview server
 ```
 
 ## Running it locally
 
-Open `index.html` in a browser, or serve the folder:
+```bash
+python serve.py
+```
+
+That serves the folder at <http://127.0.0.1:8077> and does two things
+`python -m http.server` cannot. It sends every file with `Cache-Control: no-store`, so a
+reload always shows the edit you just made. And it answers `/app` with a redirect to the
+deployed app, because on the real site that path is handled by the Cloudflare function in
+`functions/`, which nothing local can run, so every "Try the tool" link would otherwise
+404.
+
+To exercise the function itself rather than redirect around it, use Cloudflare's own dev
+server instead. It is slower to start and needs Node, but it is what the live site runs:
 
 ```bash
-python -m http.server 8000
+npx wrangler pages dev .
 ```
 
 ## Publishing
@@ -45,6 +58,7 @@ and change:
 
 - the `<time datetime="YYYY-MM-DD">` attribute and its text
 - the `<span class="tag">` label (Release, Fixes, Infrastructure, Talk, Upcoming, On a branch)
+  — it is plain text in the card's band, not a pill
 - the heading and paragraph
 
 For an event that hasn't happened yet, use `class="feed-item is-upcoming"` and
@@ -52,20 +66,44 @@ For an event that hasn't happened yet, use `class="feed-item is-upcoming"` and
 
 ## Updating the progress page
 
-`progress.html` summarizes the
-[milestones on GitHub](https://github.com/t-nair/automated-accessibility-enhancer/milestones),
-which stay the source of truth. When milestones move, update the "Done" column (the text
-and the `--done` percentage on the bar), the "Last updated" date, and the shipped and
-decision lists. Get current counts with:
+`progress.html` has no generated parts, so edit the HTML directly. The sections are the
+build flowchart, future plans and current limitations. Change the "Last updated" date at
+the top whenever you edit it.
 
-```bash
-gh api "repos/t-nair/automated-accessibility-enhancer/milestones?state=all&sort=due_on" --jq '.[] | "\(.title): \(.closed_issues) of \(.closed_issues + .open_issues)"'
-```
+The flowchart is an `<ol class="build-flow">`. Each `<li class="phase">` is one point in
+the pipeline and holds a `<ul class="branches">` of the cards at that point, so a row with
+several cards is a fork. Every connecting line is drawn in CSS and there is no markup for
+it: one bar per gap, drawn by the row below it, and a short stub from each card up or down
+to that bar. The bar is inset by half the width of a card in a row of three, which is the
+widest row, so every stub lands on it whatever the two rows hold.
+
+Under it, "Other tools used" is a `<dl class="tool-list">` for the things that are not one
+step. Each entry is a `<div class="tool-row">` holding a `<dt>` for the category and a
+`<dd>` with the tool in `<strong>` and one sentence in a `<span>`. Without JavaScript that
+list is shown in full. With it, `script.js` turns it into one centred slide and a pair of
+arrows: every row keeps its place in the same grid cell and is hidden with `visibility`,
+so the box stays as tall as the longest entry and adding a row needs no other change.
+
+## The example on the home page
+
+The demo is its own section, `<section id="demo">`, so it gets the same full width rule
+above it as every other section. Its heading is an `h2` and the labels inside the figure
+are `h3`s to match. The figure holds two slides, before and after, and the report. That is what someone without JavaScript sees. With JavaScript, `script.js` hides
+the after slide and the report, and adds a button that walks through the same change one
+step at a time: step 1 moves the title to the front of the list, step 2 fills in the alt
+text, and step 3 shows the report. The alt text it fills in is read out of the after
+slide, so there is only one copy of it to keep up to date.
+
+The report deliberately ends on a check the tool does not fix. Color contrast is a design
+decision, so the tool flags it and leaves it to a person, which is the point the
+limitations on the About page make too. To change the steps, edit the `steps` array in
+`setUpExample`: each entry is a label for the button, a line of status text, and a
+function that makes the change.
 
 ## Accessibility checklist for changes
 
 - One `h1`, and headings in order
 - Visible focus styles on everything interactive
-- Text contrast of at least 4.5:1 in both themes
+- Text contrast of at least 4.5:1
 - Don't use color as the only way to show something
 - The page should still work with JavaScript turned off

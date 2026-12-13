@@ -7,13 +7,21 @@
   --surface: #ffffff;
   --text:    #16191c;
   --muted:   #4c545b;
-  --accent:  #4b2e83;
+  --accent:  #1c3d5a;
   --border:  #d7d4cc;
   --control: #8a857b;
   --rule:    #e7e4dc;
   --focus:   #0b57d0;
-  --tag-bg:  #eceaf3;
-  --tag-fg:  #3b2468;
+  --divider: #5a2d26;
+
+  /* the three bands that are not on the page background: the header and the
+     contact strip in navy, the footer in near black */
+  --navy:      #1c3d5a;
+  --navy-soft: #2b567a;
+  --ink:       #12161a;
+  --on-dark:       #f2f4f6;
+  --on-dark-muted: #c3ccd4;
+  --focus-dark:    #9ec5ff;
   --ok-bg:   #e6f2ea;
   --ok-fg:   #1d5a32;
   --bad-bg:  #f8e8e6;
@@ -27,49 +35,16 @@
   --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg:      #111315;
-    --surface: #181b1e;
-    --text:    #e9ecef;
-    --muted:   #a8b1b8;
-    --accent:  #c3aef0;
-    --border:  #333a3f;
-    --control: #6d757a;
-    --rule:    #23282b;
-    --focus:   #ffd166;
-    --tag-bg:  #24202e;
-    --tag-fg:  #d3c4f5;
-    --ok-bg:   #15271c;
-    --ok-fg:   #9fd8b0;
-    --bad-bg:  #2e1a17;
-    --bad-fg:  #f2b0a5;
-  }
-}
-
-:root[data-theme="dark"] {
-  --bg:      #111315;
-  --surface: #181b1e;
-  --text:    #e9ecef;
-  --muted:   #a8b1b8;
-  --accent:  #c3aef0;
-  --border:  #333a3f;
-  --control: #6d757a;
-  --rule:    #23282b;
-  --focus:   #ffd166;
-  --tag-bg:  #24202e;
-  --tag-fg:  #d3c4f5;
-  --ok-bg:   #15271c;
-  --ok-fg:   #9fd8b0;
-  --bad-bg:  #2e1a17;
-  --bad-fg:  #f2b0a5;
-}
+:root { color-scheme: light; }
 
 *, *::before, *::after { box-sizing: border-box; }
 
 [hidden] { display: none !important; }
 
-html { -webkit-text-size-adjust: 100%; }
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 5rem;
+}
 
 body {
   margin: 0;
@@ -94,12 +69,28 @@ main > section {
   padding-block: clamp(2rem, 5vw, 3rem);
 }
 
-/* Divider between sections, kept inside the padded column. */
-main > section + section {
-  background-image: linear-gradient(var(--rule), var(--rule));
-  background-size: calc(100% - 2 * var(--space)) 1px;
-  background-position: top center;
-  background-repeat: no-repeat;
+/* The sections carry .wrap themselves, so instead of being 64rem wide they are
+   widened to the whole page and the column is made out of padding. The text
+   lands in exactly the same place, but a border on the section now runs the
+   full width of the window rather than stopping at the column. */
+main > section.wrap {
+  max-width: none;
+  padding-inline: max(var(--space), calc((100% - var(--wrap)) / 2 + var(--space)));
+}
+
+/* the footer brings its own space, so the last section does not need a full one */
+main > section:last-child { padding-bottom: clamp(1rem, 2vw, 1.5rem); }
+
+/* Divider between sections, edge to edge */
+main > section + section { border-top: 2px solid var(--divider); }
+
+/* A break between two subsections of one section. It stops at the column, so
+   the full width rule above still reads as the larger division of the two. */
+hr.subdivide {
+  height: 2px;
+  margin: 2.75rem 0;
+  border: 0;
+  background: var(--divider);
 }
 
 /* ---------- Skip link and focus ---------- */
@@ -113,7 +104,7 @@ main > section + section {
   background: var(--surface);
   color: var(--text);
   border: 2px solid var(--accent);
-  border-radius: 6px;
+  border-radius: 4px;
   font-weight: 600;
   text-decoration: none;
 }
@@ -146,8 +137,7 @@ strong { font-weight: 650; }
 .code {
   font-family: var(--mono);
   font-size: 0.9em;
-  background: var(--tag-bg);
-  color: var(--tag-fg);
+  background: var(--rule);
   padding: 0.1em 0.35em;
   border-radius: 4px;
 }
@@ -169,6 +159,13 @@ strong { font-weight: 650; }
 
 /* ---------- Top bar ---------- */
 
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--navy);
+}
+
 .topbar-inner {
   display: flex;
   flex-wrap: wrap;
@@ -179,7 +176,7 @@ strong { font-weight: 650; }
 
 .brand {
   font-weight: 650;
-  color: var(--text);
+  color: var(--on-dark);
   text-decoration: none;
   margin-right: auto;
 }
@@ -195,32 +192,23 @@ strong { font-weight: 650; }
 
 .topbar nav a {
   display: inline-block;
-  padding-block: 0.35rem;
-  color: var(--muted);
+  padding: 0.35rem 0.55rem;
+  border-radius: 4px;
+  color: var(--on-dark);
   font-size: 0.9375rem;
   text-decoration: none;
 }
 
-.topbar nav a:hover { color: var(--text); text-decoration: underline; }
+.topbar nav a:hover { background: var(--navy-soft); }
 
-.theme-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  min-height: 2.25rem;
-  padding: 0.3rem 0.75rem;
-  font: inherit;
-  font-size: 0.9375rem;
-  color: var(--text);
-  background: transparent;
-  border: 1px solid var(--control);
-  border-radius: 999px;
-  cursor: pointer;
+/* turned around against the navy bar, so it still reads as the one button here */
+.topbar nav .nav-try {
+  background: var(--surface);
+  color: var(--navy);
+  font-weight: 650;
 }
 
-.theme-toggle .icon { width: 1.1rem; height: 1.1rem; }
-
-.theme-toggle[aria-pressed="true"] .icon { fill: currentColor; }
+.topbar nav .nav-try:hover { background: var(--surface); text-decoration: underline; text-underline-offset: 0.2em; }
 
 /* ---------- Intro ---------- */
 
@@ -236,7 +224,7 @@ strong { font-weight: 650; }
   align-items: center;
   min-height: 2.75rem;
   padding: 0.55rem 1.1rem;
-  border-radius: 8px;
+  border-radius: 4px;
   font: inherit;
   font-weight: 650;
   text-decoration: none;
@@ -247,7 +235,7 @@ strong { font-weight: 650; }
 .button:hover { text-decoration: underline; text-underline-offset: 0.2em; }
 
 .button-secondary { background: transparent; color: var(--text); border: 1px solid var(--control); }
-.button-secondary:hover { background: var(--tag-bg); }
+.button-secondary:hover { background: var(--rule); }
 
 /* ---------- Updates ---------- */
 
@@ -267,11 +255,17 @@ strong { font-weight: 650; }
 .feed-item {
   display: flex;
   flex-direction: column;
-  padding: 1.1rem 1.2rem 1.25rem;
+  padding: 0;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 4px;
 }
+
+/* the card has no padding of its own, so the band can run the full width
+   and sit on its own line above a divider */
+.feed-item > :not(.feed-meta) { padding-inline: 1.2rem; }
+.feed-item > h3 { padding-top: 1rem; }
+.feed-item > p:last-child { padding-bottom: 1.25rem; }
 
 .feed-item.is-upcoming { border-top: 4px solid var(--accent); }
 
@@ -287,100 +281,127 @@ strong { font-weight: 650; }
   color: var(--muted);
 }
 
-.tag {
-  display: inline-block;
-  padding: 0.05rem 0.55rem;
-  border-radius: 999px;
-  background: var(--tag-bg);
-  color: var(--tag-fg);
-  font-size: 0.8125rem;
-  font-weight: 650;
+.feed-item .feed-meta {
+  margin: 0;
+  padding: 0.55rem 1rem;
+  background: var(--rule);
+  border-bottom: 1px solid var(--border);
 }
 
-.tag-upcoming { background: var(--accent); color: var(--bg); }
+/* plain text, not a pill: it reads as the label of the band it sits in */
+.tag {
+  color: var(--text);
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.tag-upcoming { color: var(--accent); }
 
 .feed-item h3 { margin-bottom: 0.4rem; }
 .feed-item p:last-child { color: var(--muted); font-size: 0.975rem; }
 
 .feed-more { margin-top: 1.25rem; }
 
-/* ---------- Pipeline diagram ---------- */
+/* ---------- How it works: the flow ---------- */
 
-.pipeline {
+/* The steps run across the page and then turn back on themselves, so six of
+   them fit without a column of tiny boxes. The list is display: contents, so
+   each step becomes a cell of the grid while the list stays a list for a
+   screen reader, which is why it carries role="list". */
+.flow {
   display: grid;
   grid-template-columns: 1fr;
-  justify-items: stretch;
-  gap: 0.5rem;
+  gap: 0.6rem;
   margin-top: 1.75rem;
 }
 
-.pipe-col {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 1rem 1.1rem 1.1rem;
-}
-
-.pipe-main { border: 2px solid var(--accent); }
-
-.pipe-label {
-  font-size: 0.8125rem;
-  font-weight: 650;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--muted);
-  margin-bottom: 0.75rem;
-}
-
-.nodes,
-.steps {
+.flow-steps {
+  display: contents;
   list-style: none;
   margin: 0;
   padding: 0;
-  display: grid;
-  gap: 0.6rem;
 }
 
-.nodes li,
-.steps li {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.65rem;
+.flow-step {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0;
   line-height: 1.35;
 }
 
-.nodes .icon,
-.steps .icon { color: var(--accent); margin-top: 0.05rem; }
+.flow-step strong {
+  display: block;
+  padding: 0.8rem 1rem 0;
+}
 
-.nodes small,
-.steps small {
+.flow-step small {
   display: block;
   color: var(--muted);
   font-size: 0.875rem;
-  margin-top: 0.15rem;
+  padding: 0.2rem 1rem 0.9rem;
 }
 
-.steps { counter-reset: step; gap: 0; }
-
-.steps li {
-  position: relative;
-  padding-bottom: 1rem;
+/* what the step is, on its own strip above a divider */
+.card-band {
+  margin: 0;
+  max-width: none;
+  padding: 0.45rem 1rem;
+  background: var(--rule);
+  border-bottom: 1px solid var(--border);
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 
-.steps li:last-child { padding-bottom: 0; }
-
-/* Connector line between pipeline steps */
-.steps li:not(:last-child)::after {
-  content: "";
-  position: absolute;
-  left: calc(0.75rem - 1px);
-  top: 1.9rem;
-  bottom: 0.2rem;
-  width: 2px;
-  background: var(--border);
+/* Every arrow is decoration. The order of the list is what carries the
+   meaning, and stacked on a narrow screen there is nothing to point along,
+   so they are hidden until the grid has rows to join up. */
+.flow-arrow,
+.flow-turn {
+  display: none;
+  fill: none;
+  stroke: var(--control);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  justify-self: center;
+  align-self: center;
 }
 
-.pipe-arrow,
+.flow-back { transform: scaleX(-1); }
+
+@media (min-width: 56rem) {
+  .flow {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 0.9rem;
+  }
+
+  .flow-arrow,
+  .flow-turn { display: block; }
+
+  .flow-arrow { width: 1.75rem; height: 1.25rem; }
+  .flow-turn { width: 1.5rem; height: 2.75rem; }
+
+  /* the top row reads left to right, the bottom row reads back to the left */
+  .flow-step:nth-child(1) { grid-area: 1 / 1; }
+  .flow-step:nth-child(2) { grid-area: 1 / 3; }
+  .flow-step:nth-child(3) { grid-area: 1 / 5; }
+  .flow-step:nth-child(4) { grid-area: 3 / 5; }
+  .flow-step:nth-child(5) { grid-area: 3 / 3; }
+  .flow-step:nth-child(6) { grid-area: 3 / 1; }
+
+  .flow-arrow-1 { grid-area: 1 / 2; }
+  .flow-arrow-2 { grid-area: 1 / 4; }
+  .flow-turn    { grid-area: 2 / 5; }
+  .flow-arrow-3 { grid-area: 3 / 4; }
+  .flow-arrow-4 { grid-area: 3 / 2; }
+}
+
 .compare-arrow {
   width: 2rem;
   height: 1.5rem;
@@ -393,26 +414,17 @@ strong { font-weight: 650; }
   transform: rotate(90deg);
 }
 
-@media (min-width: 52rem) {
-  .pipeline {
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.35fr) auto minmax(0, 1fr);
-    align-items: center;
-    gap: 0.75rem;
-  }
-
-  .pipe-arrow { transform: none; }
-}
-
 /* ---------- Before and after example ---------- */
 
+/* a 1px border alone is almost invisible against the page, so the figure is
+   tinted instead: the white slides inside then read as the thing to look at */
 .example {
   margin: 2.5rem 0 0;
   padding: 1.25rem;
+  background: var(--rule);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 4px;
 }
-
-.example figcaption p { color: var(--muted); }
 
 .compare {
   display: grid;
@@ -430,10 +442,26 @@ strong { font-weight: 650; }
   .compare-arrow { transform: none; align-self: center; }
 }
 
+/* With JavaScript the after slide goes away and the one slide is stepped
+   through instead, so it gets the whole width to itself. */
+.example-live .compare { grid-template-columns: minmax(0, 1fr); }
+.example-live .compare-arrow { display: none; }
+
+.example-status {
+  margin: 1.25rem 0 0;
+  max-width: var(--measure);
+  color: var(--muted);
+}
+
+.example-run { margin-top: 0.75rem; }
+
+/* a ring around whatever the last step changed */
+.is-changed { outline: 2px solid var(--accent); outline-offset: 2px; }
+
 .compare-side { display: flex; flex-direction: column; }
 .compare-side .slide { flex: 1; }
 
-.compare-side h4 {
+.compare-side h3 {
   font-size: 0.8125rem;
   font-weight: 650;
   letter-spacing: 0.06em;
@@ -458,7 +486,7 @@ strong { font-weight: 650; }
   gap: 0.6rem;
   background: var(--surface);
   border: 1px solid var(--control);
-  border-radius: 6px;
+  border-radius: 4px;
   min-height: 14rem;
 }
 
@@ -517,7 +545,59 @@ strong { font-weight: 650; }
 .alt-missing { background: var(--bad-bg); color: var(--bad-fg); }
 .alt-added   { background: var(--ok-bg); color: var(--ok-fg); font-weight: 500; }
 
+/* The report the tool writes at the end. Without JavaScript it is simply the
+   last part of the figure; the step through keeps it back until the last step. */
+.example-report {
+  margin-top: 1.25rem;
+  padding: 0.9rem;
+  background: var(--surface);
+  border: 1px solid var(--control);
+  border-radius: 4px;
+}
+
+.example-report h3 {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.report-lines {
+  list-style: none;
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.7rem 0 0;
+  padding: 0;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+/* two columns, so the marks line up and a line that wraps stays clear of them */
+.report-lines li {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  gap: 0 0.5rem;
+  align-items: baseline;
+}
+
+.mark {
+  justify-self: start;
+  padding: 0.1rem 0.4rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+
+.mark-ok   { background: var(--ok-bg); color: var(--ok-fg); }
+.mark-open { background: var(--bad-bg); color: var(--bad-fg); }
+
+.report-score { margin: 0.8rem 0 0; max-width: none; font-weight: 650; }
+
 @media (max-width: 30rem) {
+  .report-lines li { grid-template-columns: minmax(0, 1fr); gap: 0.25rem; }
+
   .slide {
     grid-template-columns: 1fr;
     grid-template-rows: auto;
@@ -537,7 +617,181 @@ strong { font-weight: 650; }
 
 .links-inline { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin-top: 0.75rem; }
 
-/* ---------- Progress page tables ---------- */
+/* ---------- About page: how it is built ---------- */
+
+/* A top-down flowchart. Each row of the list is one point in the pipeline, and
+   a row with several cards is a fork. Every line is drawn in CSS: one bar per
+   gap between two rows, and a short stub from each card up or down to it. */
+.build-flow {
+  --line: var(--text);
+  --stub: 2.2rem;
+  --branch-gap: 0.9rem;
+  /* half a card wide, when a row holds three. Three is the widest row here, so
+     a bar inset by this much always reaches far enough for every stub below it
+     to land on it, whether that row holds one card, two or three. */
+  --bar-inset: calc((100% - 2 * var(--branch-gap)) / 6);
+  list-style: none;
+  margin: 1.75rem 0 0;
+  padding: 0;
+}
+
+/* twice the stub, so a card's line down and the next card's line up meet on the bar */
+.phase + .phase { margin-top: calc(2 * var(--stub)); }
+
+.branches {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--branch-gap);
+  grid-template-columns: 1fr;
+}
+
+.node {
+  position: relative;
+  padding: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  line-height: 1.35;
+}
+
+.node .card-band { border-bottom-color: var(--line); }
+
+.node strong { display: block; padding: 0.8rem 1rem 0; }
+.node small { display: block; padding: 0.3rem 1rem 0.9rem; color: var(--muted); font-size: 0.875rem; }
+
+@media (min-width: 46rem) {
+  .branches { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+
+  /* a row on its own sits in the middle instead of stretching the whole way
+     across, at exactly the width of a card in a row of three, so every box in
+     the chart comes out the same size */
+  .node:only-child {
+    width: calc((100% - 2 * var(--branch-gap)) / 3);
+    margin-inline: auto;
+  }
+
+  /* the bar for the gap above this row. Only the lower row draws it, so there
+     is one line there and not two. */
+  .phase + .phase .branches::before {
+    content: "";
+    position: absolute;
+    top: calc(-1 * var(--stub));
+    left: var(--bar-inset);
+    right: var(--bar-inset);
+    height: 2px;
+    background: var(--line);
+  }
+
+  /* one card following one card is not a fork, so the two stubs are the whole
+     line and a bar across would have nothing to join */
+  .phase:has(> .branches > :only-child) + .phase:has(> .branches > :only-child) .branches::before {
+    content: none;
+  }
+
+  /* the stub joining a card to the bar above it and the bar below it */
+  /* 2px longer than the gap it crosses, so the stub runs under the bar rather
+     than stopping on its edge, where a fractional zoom can leave a hairline */
+  .node::before,
+  .node::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    width: 2px;
+    height: calc(var(--stub) + 2px);
+    margin-left: -1px;
+    background: var(--line);
+  }
+
+  .node::before { top: calc(-1 * var(--stub) - 2px); }
+  .node::after { bottom: calc(-1 * var(--stub) - 2px); }
+
+  /* nothing comes into the first row, and nothing leaves the last one */
+  .phase:first-child .node::before,
+  .phase:last-child .node::after { content: none; }
+}
+
+/* ---------- About page: the other tools, as a plain list ---------- */
+
+.tool-list { margin: 1.25rem 0 0; }
+
+.tool-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.15rem 1.5rem;
+  padding: 0.9rem 0;
+  border-top: 1px solid var(--rule);
+}
+
+.tool-row:last-child { border-bottom: 1px solid var(--rule); }
+
+.tool-row dt {
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.tool-row dd { margin: 0; }
+.tool-row dd strong { display: block; }
+.tool-row dd span { color: var(--muted); font-size: 0.9375rem; }
+
+@media (min-width: 46rem) {
+  .tool-row { grid-template-columns: 12rem minmax(0, 1fr); align-items: baseline; }
+}
+
+/* With JavaScript the list becomes one slide at a time. Every row sits in the
+   same grid cell, so the box is as tall as the longest of them and does not
+   jump about as the arrows are pressed. */
+.tool-deck {
+  display: grid;
+  max-width: 34rem;
+  margin-inline: auto;
+  padding: 1.75rem 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--control);
+  border-radius: 4px;
+}
+
+.tool-deck .tool-row {
+  grid-area: 1 / 1;
+  grid-template-columns: 1fr;
+  justify-items: center;
+  gap: 0.4rem;
+  padding: 0;
+  border: 0;
+  text-align: center;
+  visibility: hidden;
+}
+
+.tool-deck .tool-row.is-current { visibility: visible; }
+.tool-deck dd strong { font-size: 1.125rem; }
+
+.tool-nav {
+  display: flex;
+  max-width: none;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1rem;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.tool-arrow {
+  min-height: 2.5rem;
+  padding: 0.4rem 0.9rem;
+  font-size: 1.125rem;
+  line-height: 1;
+}
+
+/* centred, because the slide below it is */
+#other-h { margin-top: 2.75rem; text-align: center; }
+
+/* ---------- Tables ---------- */
 
 /* Tables may scroll sideways on narrow screens (WCAG 1.4.10 allows it for data tables) */
 .table-wrap { overflow-x: auto; margin-bottom: 1rem; }
@@ -548,28 +802,35 @@ strong { font-weight: 650; }
 .progress-table tbody th { font-weight: 500; }
 .progress-table td:last-child { white-space: nowrap; }
 
-/* decorative: the "N of M" text next to it carries the meaning */
-.bar {
-  display: inline-block;
-  width: 5rem;
-  height: 0.5rem;
-  margin-right: 0.6rem;
-  border: 1px solid var(--control);
-  border-radius: 999px;
-  background: linear-gradient(var(--accent), var(--accent)) no-repeat left / var(--done) 100%;
-}
-
-.tag-done { background: var(--ok-bg); color: var(--ok-fg); margin-left: 0.4rem; }
-
-@media (max-width: 30rem) {
-  .bar { display: none; }
-}
-
 /* ---------- Footer ---------- */
 
-.site-footer { padding-block: 1.5rem 3rem; color: var(--muted); font-size: 0.9375rem; }
+.site-footer {
+  padding-block: 2rem 3rem;
+  background: var(--ink);
+  color: var(--on-dark-muted);
+  font-size: 0.9375rem;
+}
 
-.site-footer .wrap { border-top: 1px solid var(--rule); padding-top: 1.5rem; }
+/* ---------- The two dark bands at the end of the page ---------- */
+
+/* Contact closes the page in the same navy as the header, and the footer under
+   it is darker again, so the two read as separate blocks without a rule. */
+#contact {
+  padding-bottom: clamp(2rem, 5vw, 3rem);
+  background: var(--navy);
+  border-top: 0;
+  color: var(--on-dark);
+}
+
+#contact h2 { color: var(--on-dark); }
+
+#contact a,
+.site-footer a { color: var(--on-dark); }
+
+/* the usual focus blue disappears against navy, so these bands get a light one */
+#contact :where(a, button):focus-visible,
+.site-footer :where(a, button):focus-visible,
+.topbar :where(a, button):focus-visible { outline-color: var(--focus-dark); }
 
 /* ---------- Motion, forced colours, print ---------- */
 
@@ -578,13 +839,15 @@ strong { font-weight: 650; }
 }
 
 @media (forced-colors: active) {
-  .feed-item, .pipe-col, .slide, .shape, .tag, .alt, .bar { border: 1px solid CanvasText; }
-  .bar { background: linear-gradient(CanvasText, CanvasText) no-repeat left / var(--done) 100%; }
+  .feed-item, .flow-step, .slide, .shape, .alt, .node, .example-report { border: 1px solid CanvasText; }
   .shape::before { border: 1px solid CanvasText; }
 }
 
 @media print {
   body { background: #fff; color: #000; }
+  /* printers drop the dark bands, which would leave their light text invisible */
+  #contact, .site-footer { background: #fff; color: #000; }
+  #contact h2, #contact a, .site-footer a { color: #000; }
   .topbar, .skip-link, .feed-more { display: none; }
   .feed-item[hidden] { display: flex !important; }
   .feed-item, .pipeline, .example { break-inside: avoid; }
